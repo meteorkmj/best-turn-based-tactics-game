@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall — Banner of the Ashen Vale</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; color: #f2ead8;
+    background: radial-gradient(1200px 700px at 50% -10%, #2c3a34 0%, #141d1a 55%, #0b100e 100%);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #stage { position: relative; width: 1280px; height: 800px; margin: 0 auto; transform-origin: top center;
+    display: flex; flex-direction: column; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+
+  /* ---------- header ---------- */
+  header { height: 52px; display: flex; align-items: center; gap: 10px; padding: 6px 14px; }
+  .brand { font-family: Georgia, serif; font-size: 22px; font-weight: 800; letter-spacing: .14em; color: #ffd24e;
+    text-shadow: 0 2px 10px rgba(255,140,60,.45); white-space: nowrap; }
+  .brand small { display: block; font-size: 9px; letter-spacing: .34em; color: #b9c9bd; font-weight: 700; }
+  .pill { background: rgba(18,28,24,.85); border: 1px solid rgba(255,210,78,.35); border-radius: 999px;
+    padding: 5px 10px; font-size: 12.5px; font-weight: 650; white-space: nowrap; display: flex; gap: 7px; align-items: center; }
+  .pill .lab { color: #a9bda9; font-size: 10.5px; letter-spacing: .14em; font-weight: 800; }
+  .pill b { color: #ffd24e; font-size: 15px; }
+  .spacer { flex: 1; }
+  button { cursor: pointer; font-family: inherit; }
+  .hbtn { background: rgba(24,38,32,.92); border: 1px solid rgba(255,210,78,.4); color: #f2ead8;
+    border-radius: 10px; padding: 7px 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .hbtn:hover { background: rgba(46,70,58,.95); border-color: #ffd24e; }
+  .hbtn .key { color: #ffd24e; font-size: 11px; margin-left: 5px; }
+  .hbtn.on { background: #6b4a1e; border-color: #ffd24e; }
+
+  /* ---------- turn order bar ---------- */
+  #orderbar { height: 58px; margin: 0 14px; display: flex; align-items: center; gap: 8px;
+    background: linear-gradient(180deg, rgba(26,38,32,.95), rgba(16,24,20,.95));
+    border: 1px solid rgba(255,210,78,.3); border-radius: 12px; padding: 5px 12px; }
+  #orderbar .lab { font-size: 10.5px; letter-spacing: .22em; font-weight: 800; color: #ffd24e; white-space: nowrap; line-height: 1.5; }
+  #order { display: flex; gap: 6px; overflow: hidden; flex: 1; align-items: center; }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 4px 9px 4px 5px; border-radius: 999px;
+    background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.18); white-space: nowrap; }
+  .chip .dot { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; color: #fff; border: 2px solid rgba(255,255,255,.5); }
+  .chip.player { border-color: rgba(64,224,208,.55); }
+  .chip.enemy { border-color: rgba(255,92,72,.55); }
+  .chip.active { background: rgba(255,210,78,.2); border-color: #ffd24e; box-shadow: 0 0 12px rgba(255,210,78,.45); }
+  .chip .nm { font-size: 12.5px; font-weight: 750; line-height: 1.1; }
+  .chip .sub { font-size: 10px; color: #b9c9bd; font-weight: 650; }
+  .chip .hpbar { width: 44px; height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; margin-top: 2px; }
+  .chip .hpbar i { display: block; height: 100%; border-radius: 2px; background: #5fd35f; }
+  .arrow { color: #8fa596; font-weight: 800; }
+
+  /* ---------- main layout ---------- */
+  main { flex: 1; display: flex; gap: 12px; padding: 8px 14px 4px; min-height: 0; }
+  #boardwrap { position: relative; width: 880px; height: 640px; flex: none; }
+  canvas#board { display: block; width: 880px; height: 640px; border-radius: 12px; cursor: pointer;
+    box-shadow: 0 14px 44px rgba(0,0,0,.55); }
+  #banner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 6; }
+  #banner.show { opacity: 1; }
+  #banner .card { text-align: center; padding: 18px 54px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(20,28,24,.92), rgba(12,18,15,.92));
+    border: 1.5px solid rgba(255,210,78,.65); box-shadow: 0 16px 50px rgba(0,0,0,.6); }
+  #banner .big { font-family: Georgia, serif; font-size: 40px; font-weight: 800; letter-spacing: .12em; color: #ffd24e; }
+  #banner .small { font-size: 14px; color: #cfe0d2; font-weight: 650; margin-top: 2px; }
+
+  #side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .panel { background: linear-gradient(180deg, rgba(28,40,34,.96), rgba(18,27,22,.96));
+    border: 1px solid rgba(255,210,78,.28); border-radius: 12px; padding: 10px 12px; }
+  .panel h3 { font-size: 10.5px; letter-spacing: .24em; color: #ffd24e; font-weight: 800; margin-bottom: 7px; }
+
+  #unitcard .row { display: flex; gap: 10px; align-items: center; }
+  #portrait { width: 64px; height: 64px; border-radius: 12px; flex: none;
+    background: radial-gradient(circle at 50% 35%, #3d5a4c, #1c2a24); border: 1.5px solid rgba(255,210,78,.5); }
+  #unitname { font-family: Georgia, serif; font-size: 21px; font-weight: 800; line-height: 1.05; }
+  #unitclass { font-size: 12.5px; color: #b9c9bd; font-weight: 700; }
+  #unitdesc { font-size: 12px; color: #d8e2d4; margin-top: 5px; line-height: 1.4; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+  .stat { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 8px;
+    padding: 4px 7px; font-size: 11px; font-weight: 700; color: #a9bda9; letter-spacing: .06em; }
+  .stat b { display: block; font-size: 16px; color: #fff; letter-spacing: 0; }
+  .stat b small { font-size: 11px; color: #ffd24e; }
+  #xpwrap { margin-top: 7px; font-size: 11px; font-weight: 700; color: #a9bda9; display: flex; gap: 8px; align-items: center; }
+  #xpbar { flex: 1; height: 6px; background: rgba(255,255,255,.14); border-radius: 3px; overflow: hidden; }
+  #xpbar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb35c, #ffd24e); }
+
+  #side.forecasting #terrainpanel, #side.forecasting #logpanel { display: none; }
+  #forecast { display: none; border-color: rgba(255,120,90,.6); }
+  #forecast.show { display: block; }
+  .vs { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+  .vs .who { flex: 1; }
+  .vs .who.right { text-align: right; }
+  .vs .mid { color: #ff8a70; font-family: Georgia, serif; font-size: 17px; }
+  .vs small { display: block; font-size: 11px; color: #b9c9bd; font-weight: 700; }
+  .frow { display: flex; justify-content: space-between; font-size: 13px; font-weight: 650; padding: 3px 0;
+    border-bottom: 1px dashed rgba(255,255,255,.12); }
+  .frow b { color: #ffd24e; }
+  .frow .bad { color: #ff8a70; } .frow .good { color: #7fe8a8; }
+  .btnrow { display: flex; gap: 7px; margin-top: 9px; }
+  .abtn { flex: 1; border-radius: 10px; padding: 10px 8px; font-size: 14px; font-weight: 800; border: 1.5px solid; }
+  .abtn.primary { background: linear-gradient(180deg, #d97b2e, #b85a1e); border-color: #ffd24e; color: #fff7e8;
+    box-shadow: 0 6px 18px rgba(217,123,46,.4); }
+  .abtn.primary:hover { background: linear-gradient(180deg, #e88c3d, #c96a28); }
+  .abtn.ghost { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.3); color: #f2ead8; }
+  .abtn.ghost:hover { border-color: #ffd24e; }
+  .abtn:disabled { opacity: .38; cursor: default; box-shadow: none; }
+  .abtn .key { font-size: 11px; opacity: .8; margin-left: 4px; }
+
+  #terraininfo { font-size: 12.5px; line-height: 1.45; color: #d8e2d4; }
+  #terraininfo b { color: #ffe9b8; font-size: 13.5px; }
+  #logpanel { flex: 1; display: flex; flex-direction: column; }
+  #log { flex: 1; min-height: 54px; overflow: hidden; font-size: 12.5px; line-height: 1.55; color: #cfe0d2; }
+  #log .good { color: #7fe8a8; font-weight: 700; } #log .bad { color: #ff9a85; font-weight: 700; }
+  #log .gold { color: #ffd24e; font-weight: 700; }
+
+  footer { height: 46px; display: flex; align-items: center; gap: 14px; padding: 4px 16px 10px; }
+  #prompt { flex: 1; font-size: 16px; font-weight: 750; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  #prompt small { display: block; font-size: 11.5px; color: #a9bda9; font-weight: 650; }
+  .keys { font-size: 11.5px; color: #a9bda9; font-weight: 650; white-space: nowrap; }
+  .keys b { color: #ffe9b8; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.22);
+    border-bottom-width: 2.5px; border-radius: 5px; padding: 1px 6px; font-size: 11px; }
+
+  /* ---------- overlays ---------- */
+  .overlay { position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center;
+    background: radial-gradient(900px 560px at 50% 38%, rgba(24,36,30,.88), rgba(7,11,9,.96)); }
+  .overlay.show { display: flex; }
+  .sheet { width: 880px; max-height: 740px; overflow: auto; border-radius: 18px; padding: 30px 40px;
+    background: linear-gradient(180deg, rgba(34,48,40,.98), rgba(18,27,22,.98));
+    border: 1.5px solid rgba(255,210,78,.5); box-shadow: 0 30px 80px rgba(0,0,0,.7); text-align: center; }
+  .sheet h1 { font-family: Georgia, serif; font-size: 54px; letter-spacing: .16em; color: #ffd24e;
+    text-shadow: 0 4px 24px rgba(255,140,60,.5); }
+  .sheet h2 { font-family: Georgia, serif; font-size: 30px; letter-spacing: .1em; color: #ffd24e; }
+  .sheet .sub { letter-spacing: .34em; font-size: 12px; font-weight: 800; color: #b9c9bd; margin: 4px 0 14px; }
+  .sheet p { font-size: 15px; line-height: 1.6; color: #e2ead9; max-width: 680px; margin: 0 auto 12px; }
+  .diffrow { display: flex; gap: 10px; justify-content: center; margin: 14px 0; }
+  .diff { width: 200px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.05);
+    border: 1.5px solid rgba(255,255,255,.22); color: #f2ead8; text-align: center; }
+  .diff b { font-size: 17px; display: block; }
+  .diff small { color: #b9c9bd; font-size: 12px; line-height: 1.4; display: block; margin-top: 3px; }
+  .diff.sel { border-color: #ffd24e; background: rgba(255,210,78,.14); box-shadow: 0 0 16px rgba(255,210,78,.3); }
+  .bigbtn { display: inline-block; margin: 6px 5px; padding: 13px 34px; border-radius: 12px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(180deg, #d97b2e, #b85a1e); border: 1.5px solid #ffd24e; color: #fff7e8;
+    box-shadow: 0 10px 26px rgba(217,123,46,.45); }
+  .bigbtn.ghost { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.35); box-shadow: none; }
+  .maplist { display: flex; flex-direction: column; gap: 9px; margin: 16px 0; text-align: left; }
+  .mapcard { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px;
+    background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.18); color: #f2ead8; width: 100%; text-align: left; }
+  .mapcard:hover:not(:disabled) { border-color: #ffd24e; background: rgba(255,210,78,.1); }
+  .mapcard:disabled { opacity: .42; cursor: default; }
+  .mapcard .num { font-family: Georgia, serif; font-size: 26px; font-weight: 800; color: #ffd24e; width: 42px; text-align: center; }
+  .mapcard .info { flex: 1; }
+  .mapcard .info b { font-size: 16.5px; display: block; }
+  .mapcard .info small { color: #b9c9bd; font-size: 12.5px; line-height: 1.45; display: block; }
+  .stars { font-size: 19px; color: #ffd24e; letter-spacing: 2px; white-space: nowrap; }
+  .stars .off { color: rgba(255,255,255,.25); }
+  .roster { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+  .hero { background: rgba(255,255,255,.05); border: 1px solid rgba(64,224,208,.4); border-radius: 10px;
+    padding: 7px 12px; font-size: 12.5px; font-weight: 700; }
+  .hero small { color: #b9c9bd; display: block; font-size: 11px; }
+  .helpgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; text-align: left;
+    font-size: 13.5px; line-height: 1.55; color: #e2ead9; margin: 14px 0; }
+  .helpgrid b { color: #ffe9b8; }
+  #resultstars { font-size: 52px; color: #ffd24e; letter-spacing: 10px; text-shadow: 0 4px 20px rgba(255,180,60,.6); }
+  #resultstars .off { color: rgba(255,255,255,.22); text-shadow: none; }
+  .resultstats { display: flex; gap: 10px; justify-content: center; margin: 14px 0; }
+  .resultstats .stat { min-width: 110px; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div class="brand">EMBERFALL<small>BANNER OF THE ASHEN VALE</small></div>
+    <div class="pill"><span class="lab">MAP</span><span id="maptitle">—</span></div>
+    <div class="pill"><span class="lab">OBJECTIVE</span><span id="objective">—</span></div>
+    <div class="pill"><span class="lab">ROUND</span><b id="roundnum">1</b></div>
+    <div class="spacer"></div>
+    <button class="hbtn" id="btn-danger">Danger zone<span class="key">G</span></button>
+    <button class="hbtn" id="btn-sound">Sound<span class="key">M</span></button>
+    <button class="hbtn" id="btn-help">Help<span class="key">H</span></button>
+    <button class="hbtn" id="btn-campaign">Campaign</button>
+  </header>
+
+  <div id="orderbar">
+    <div class="lab">TURN<br>ORDER</div>
+    <div id="order"></div>
+  </div>
+
+  <main>
+    <div id="boardwrap">
+      <canvas id="board" width="880" height="640"></canvas>
+      <div id="banner"><div class="card"><div class="big" id="bannerbig">ROUND 1</div><div class="small" id="bannersmall"></div></div></div>
+    </div>
+    <div id="side">
+      <div class="panel" id="unitcard">
+        <h3 id="unitcardlab">ACTIVE UNIT</h3>
+        <div class="row">
+          <canvas id="portrait" width="128" height="128"></canvas>
+          <div>
+            <div id="unitname">—</div>
+            <div id="unitclass">—</div>
+            <div id="unitdesc"></div>
+          </div>
+        </div>
+        <div class="stats" id="unitstats"></div>
+        <div id="xpwrap"><span id="xplab">XP</span><div id="xpbar"><i style="width:0%"></i></div><span id="xpnum"></span></div>
+      </div>
+
+      <div class="panel" id="forecast">
+        <h3 id="forecastlab">COMBAT FORECAST</h3>
+        <div class="vs">
+          <div class="who" id="fc-left"></div>
+          <div class="mid">⚔</div>
+          <div class="who right" id="fc-right"></div>
+        </div>
+        <div id="fc-rows"></div>
+        <div class="btnrow">
+          <button class="abtn primary" id="btn-confirm">Strike!<span class="key">Enter</span></button>
+          <button class="abtn ghost" id="btn-cancel">Back<span class="key">Esc</span></button>
+        </div>
+      </div>
+
+      <div class="panel" id="actionpanel">
+        <h3>ACTIONS</h3>
+        <div class="btnrow" style="margin-top:0">
+          <button class="abtn primary" id="btn-wait">Wait<span class="key">Space</span></button>
+          <button class="abtn ghost" id="btn-undo">Undo move<span class="key">U</span></button>
+          <button class="abtn ghost" id="btn-restart">Restart map</button>
+        </div>
+      </div>
+
+      <div class="panel" id="terrainpanel">
+        <h3>TERRAIN</h3>
+        <div id="terraininfo">Hover a tile to inspect it.</div>
+      </div>
+
+      <div class="panel" id="logpanel">
+        <h3>BATTLE LOG</h3>
+        <div id="log"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div id="prompt">Welcome to the Ashen Vale.<small>Pick a map to begin.</small></div>
+    <div class="keys"><b>Mouse</b> move / attack &nbsp;<b>Arrows/WASD</b> cursor &nbsp;<b>Enter</b> confirm &nbsp;<b>Space</b> wait &nbsp;<b>G</b> danger &nbsp;<b>Esc</b> back</div>
+  </footer>
+
+  <div class="overlay" id="title">
+    <div class="sheet">
+      <h1>EMBERFALL</h1>
+      <div class="sub">BANNER OF THE ASHEN VALE · A TURN-BASED TACTICS CAMPAIGN</div>
+      <p>Varg the Valebreaker has stolen the ember banner and scattered your company across five
+      battlefields. Lead six named heroes — knight, lancer, archer, pyromancer, cleric and rogue —
+      through forests, fords and burning orchards. Every unit acts in <b>speed order</b>: read the
+      turn bar, use terrain, check the forecast, and bring everyone home.</p>
+      <div class="diffrow" id="diffrow"></div>
+      <button class="bigbtn" id="btn-start">⚔ &nbsp;To Battle</button>
+      <button class="bigbtn ghost" id="btn-title-campaign">Campaign Map</button>
+      <button class="bigbtn ghost" id="btn-title-help">How to Play</button>
+      <div class="roster" id="titleroster"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="campaign">
+    <div class="sheet">
+      <h2>THE CAMPAIGN</h2>
+      <div class="sub">FIVE BATTLEFIELDS · HEROES GAIN LEVELS AND KEEP THEM</div>
+      <div class="maplist" id="maplist"></div>
+      <div class="roster" id="campaignroster"></div>
+      <button class="bigbtn ghost" id="btn-campaign-close">Back</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="help">
+    <div class="sheet">
+      <h2>HOW TO PLAY</h2>
+      <div class="sub">MOUSE OR KEYBOARD · EVERY NUMBER IS SHOWN BEFORE YOU COMMIT</div>
+      <div class="helpgrid">
+        <div><b>Turn order.</b> Units act one at a time, fastest first — the bar at the top shows who is next. Plan around enemy turns interleaved with yours.</div>
+        <div><b>Move, then act.</b> Blue tiles are movement (terrain costs apply), red tiles are attack range, green is healing. Click a tile to move, then a highlighted foe to see the forecast.</div>
+        <div><b>Forecast.</b> Damage, hit %, crit % and the counterattack are shown before you strike. <b>Esc</b> backs out; <b>U</b> undoes a move.</div>
+        <div><b>Terrain.</b> Emberwood +2 DEF/+15 avoid, highlands +1 range for bows &amp; spells, forts +3 DEF and heal 20%, villages heal 15%. Rivers and peaks block movement.</div>
+        <div><b>Classes.</b> Archers shoot 2–3 tiles (never point-blank), pyromancers splash fire onto neighbours, clerics heal at range 1–2, rogues crit constantly.</div>
+        <div><b>Objectives.</b> Rout the enemy, slay the boss, seize the glowing fort, or survive — the header always says which. Press <b>G</b> to see every tile the enemy threatens.</div>
+        <div><b>Keyboard.</b> Arrows/WASD move the cursor, Enter confirms, Space waits, G danger zone, M sound, H this help.</div>
+        <div><b>Campaign.</b> Heroes earn XP, level up, and keep their levels across all five maps. Stars reward speed and zero losses.</div>
+      </div>
+      <button class="bigbtn" id="btn-help-close">Back to Battle</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="result">
+    <div class="sheet">
+      <h2 id="resulttitle">VICTORY</h2>
+      <div class="sub" id="resultsub"></div>
+      <div id="resultstars"></div>
+      <div class="resultstats" id="resultstats"></div>
+      <p id="resulttext"></p>
+      <button class="bigbtn" id="btn-next">Next Battle →</button>
+      <button class="bigbtn ghost" id="btn-replay">Replay Map</button>
+      <button class="bigbtn ghost" id="btn-result-campaign">Campaign Map</button>
+    </div>
+  </div>
+</div>
+
+<script src="src/data.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/art.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
